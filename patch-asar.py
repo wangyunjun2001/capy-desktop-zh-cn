@@ -23,6 +23,21 @@ EXTRA_RULES = [
     (r'\? "Two permissions needed" : "Permission needed"',
      '? "需要两项权限" : "需要权限"'),
 ]
+# Exact user-facing message literals in the main process (auth/error cards).
+STRING_MAP = {
+    "Capy can't confirm your sign-in": "Capy 无法确认你的登录状态",
+    "Could not reach the sign-in service, check your connection, VPN, or proxy and try again":
+        "无法连接登录服务，请检查网络、VPN 或代理后重试",
+    "Something went wrong, try again": "出错了，请重试",
+    "Your session on this computer ended, sign in again to continue":
+        "本机登录会话已结束，请重新登录以继续",
+    "Sign in before verifying": "请先登录再验证",
+    "You're already signed in": "你已登录",
+    "Sign in with SSO to reconnect": "使用 SSO 登录以重新连接",
+    "Sign-in is not configured": "尚未配置登录",
+    "No identity provider configured": "未配置身份提供商",
+    "Capy's window stopped working": "Capy 窗口停止响应",
+}
 
 
 def read_asar(path):
@@ -111,6 +126,10 @@ def patch(capy_path):
         text, n = re.subn(pat, rep, text)
         if n:
             changed["(权限提示规则)"] = changed.get("(权限提示规则)", 0) + n
+    for en, zh in STRING_MAP.items():
+        text, n = re.subn(r'"' + re.escape(en) + r'"', '"' + zh + '"', text)
+        if n:
+            changed[en] = changed.get(en, 0) + n
 
     new_bytes = text.encode("utf-8")
     delta = len(new_bytes) - orig_len
