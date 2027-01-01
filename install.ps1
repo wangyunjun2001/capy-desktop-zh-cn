@@ -1,6 +1,5 @@
 ﻿param(
-    [string]$CapyPath = "$env:LOCALAPPDATA\Programs\Capy",
-    [string]$ZhCnPak = ""
+    [string]$CapyPath = "$env:LOCALAPPDATA\Programs\Capy"
 )
 
 $ErrorActionPreference = "Stop"
@@ -51,39 +50,6 @@ if ($html -match 'zh-cn-i18n\.js') {
     $newHtml = $html.Replace('</body>', "$tag</body>")
     [System.IO.File]::WriteAllText($shell, $newHtml, $utf8NoBom)
     Write-Host "已将汉化脚本注入到: $shell" -ForegroundColor Green
-}
-
-# 可选：安装 Chromium 简体中文语言包，使 Electron 原生菜单（role 菜单）显示中文
-$localesDir = Join-Path $CapyPath "locales"
-$zhPak = Join-Path $localesDir "zh-CN.pak"
-$zhMarker = "$zhPak.capy-zh"
-if (Test-Path $localesDir) {
-    if (-not (Test-Path $zhPak)) {
-        $candidates = @()
-        if ($ZhCnPak) { $candidates += $ZhCnPak }
-        $candidates += @(
-            "$env:LOCALAPPDATA\Programs\antigravity\locales\zh-CN.pak",
-            "$env:LOCALAPPDATA\Programs\DeepSeek Harness\locales\zh-CN.pak",
-            "$env:LOCALAPPDATA\Programs\Qoder\locales\zh-CN.pak",
-            "$env:LOCALAPPDATA\Programs\OCS Desktop\locales\zh-CN.pak"
-        )
-        $enPak = Join-Path $localesDir "en-US.pak"
-        foreach ($c in $candidates) {
-            if (Test-Path $c) {
-                $zhSize = (Get-Item $c).Length
-                $enSize = if (Test-Path $enPak) { (Get-Item $enPak).Length } else { $zhSize }
-                $hdr = [System.IO.File]::ReadAllBytes($c)[0..3]
-                if ($hdr[0] -eq 5 -and [Math]::Abs($zhSize - $enSize) -le $enSize * 0.05) {
-                    Copy-Item $c $zhPak -Force
-                    Set-Content -Path $zhMarker -Value "installed-by-capy-desktop-zh-cn" -Encoding utf8
-                    Write-Host "已安装原生菜单中文语言包: $zhPak" -ForegroundColor Green
-                    break
-                }
-            }
-        }
-    } else {
-        Write-Host "已存在中文语言包: $zhPak" -ForegroundColor Yellow
-    }
 }
 
 # 主进程原生菜单汉化（可逆修改 app.asar，自动备份 app.asar.bak）

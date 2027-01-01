@@ -1,5 +1,5 @@
 /*!
- * Capy Desktop (v0.14.2) 非官方简体中文本地化脚本 v2.1
+ * Capy Desktop (v0.14.2) 非官方简体中文本地化脚本 v2.2
  * 仅在 DOM 渲染层替换界面文案，不修改任何业务 JS / API 请求 / 代码块 / 聊天正文。
  * 临时禁用：控制台执行 localStorage.setItem('capy-zh-disabled', '1'); location.reload();
  * 恢复英文：控制台执行 localStorage.removeItem('capy-zh-disabled'); location.reload();
@@ -16,7 +16,7 @@
 
   if (window.__CAPY_ZH_LOADED__) return;
   window.__CAPY_ZH_LOADED__ = true;
-  window.__CAPY_ZH_STATS__ = { version: "2.1", translated: 0 };
+  window.__CAPY_ZH_STATS__ = { version: "2.2", translated: 0 };
 
   const DICT = {
     "Home": "首页",

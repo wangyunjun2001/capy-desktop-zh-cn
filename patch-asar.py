@@ -18,11 +18,6 @@ import sys
 
 TARGET = "/out/main/main.js"
 MAP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "main-i18n.json")
-LANG_MARKER = "/*capy-zh-lang*/"
-LANG_SNIPPET = (
-    'try{require("electron").app.commandLine.appendSwitch("lang","zh-CN")}catch(_){}'
-    + LANG_MARKER + "\n"
-)
 # Full-expression rules for labels built by ternary expressions.
 EXTRA_RULES = [
     (r'\? "Two permissions needed" : "Permission needed"',
@@ -116,12 +111,6 @@ def patch(capy_path):
         text, n = re.subn(pat, rep, text)
         if n:
             changed["(权限提示规则)"] = changed.get("(权限提示规则)", 0) + n
-
-    # Switch Chromium/Electron native menus to zh-CN when the locale pack is present.
-    zh_pak = os.path.join(capy_path, "locales", "zh-CN.pak")
-    if os.path.isfile(zh_pak) and LANG_MARKER not in text:
-        text = LANG_SNIPPET + text
-        changed["(原生菜单语言开关)"] = 1
 
     new_bytes = text.encode("utf-8")
     delta = len(new_bytes) - orig_len
