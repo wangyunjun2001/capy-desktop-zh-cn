@@ -1,6 +1,12 @@
 # capy-desktop-zh-cn
 
+[![Release](https://img.shields.io/github/v/release/wangyunjun2001/capy-desktop-zh-cn)](https://github.com/wangyunjun2001/capy-desktop-zh-cn/releases)
+[![Stars](https://img.shields.io/github/stars/wangyunjun2001/capy-desktop-zh-cn?style=social)](https://github.com/wangyunjun2001/capy-desktop-zh-cn/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
 **Capy Desktop**（Scrapybara, Inc. / [capy.ai](https://capy.ai)）的非官方简体中文汉化方案（Windows），覆盖渲染层界面与 Electron 主进程原生菜单。
+
+> 项目地址：<https://github.com/wangyunjun2001/capy-desktop-zh-cn> · 觉得有用欢迎点个 Star ⭐ 或分享给需要的朋友。
 
 > ⚠️ **声明**：本项目为非官方社区本地化脚本，与 Scrapybara, Inc. / Capy 官方无任何隶属关系。仓库内**不包含任何 Capy 官方二进制文件、前端打包代码或受版权保护的资源**。
 
