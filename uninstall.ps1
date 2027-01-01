@@ -31,4 +31,20 @@ if (Test-Path $destJs) {
     Write-Host "已删除 $destJs" -ForegroundColor Green
 }
 
+# 还原主进程 app.asar
+$asarBak = Join-Path $CapyPath "resources\app.asar.bak"
+$asar = Join-Path $CapyPath "resources\app.asar"
+if (Test-Path $asarBak) {
+    Copy-Item $asarBak $asar -Force
+    Write-Host "已从备份还原 app.asar" -ForegroundColor Green
+}
+
+# 仅删除由本脚本安装的中文语言包
+$zhPak = Join-Path $CapyPath "locales\zh-CN.pak"
+$zhMarker = "$zhPak.capy-zh"
+if (Test-Path $zhMarker) {
+    if (Test-Path $zhPak) { Remove-Item $zhPak -Force; Write-Host "已删除 $zhPak" -ForegroundColor Green }
+    Remove-Item $zhMarker -Force
+}
+
 Write-Host "`n还原完成！请彻底退出 Capy Desktop 并重新打开即可恢复英文界面。" -ForegroundColor Cyan

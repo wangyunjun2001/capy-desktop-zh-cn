@@ -1,15 +1,16 @@
 # capy-desktop-zh-cn
 
-**Capy Desktop**（Scrapybara, Inc. / [capy.ai](https://capy.ai)）的非官方简体中文汉化脚本（Windows）。
+**Capy Desktop**（Scrapybara, Inc. / [capy.ai](https://capy.ai)）的非官方简体中文汉化方案（Windows），覆盖渲染层界面与 Electron 主进程原生菜单。
 
 > ⚠️ **声明**：本项目为非官方社区本地化脚本，与 Scrapybara, Inc. / Capy 官方无任何隶属关系。仓库内**不包含任何 Capy 官方二进制文件、前端打包代码或受版权保护的资源**。
 
 ## 特性
 
 - **1,800+ 条界面词条** + 动态短语规则，覆盖侧边栏、会话、Captains、问题（Issues）、PR 审查、差异视图、自动化、探索、云盘、记忆、设置、外观/主题、通知、安全/通行密钥、组织、账单、设备配对与 Docks、云端凭据、API 密钥、快捷键等常用界面。
+- **原生菜单全汉化（v2.1 新增）**：对 `app.asar` 主进程中的菜单/对话框文案做白名单精确替换（文件、视图、窗口、偏好设置、检查更新、新建会话/标签页、缩放、历史、退出、崩溃/更新弹窗按钮等 38 条 53 处），并自动注入 `--lang=zh-CN` 与本机兼容的 Chromium `zh-CN.pak`，使 Electron `role` 菜单（撤销/剪切/复制/粘贴/关于等）一并中文。安装前自动备份 `app.asar.bak`，卸载时完整还原。
 - **零侵入 DOM 翻译**：不改写 `app.asar` 或任何压缩业务 JS，仅在 `resources/renderer/_shell.html` 中引入一个同源脚本 `/zh-cn-i18n.js`（兼容应用自身的 `'self'` CSP 策略）。
 - **智能跳过保护**：自动跳过 `<code>`、`<pre>`、编辑器（Monaco / CodeMirror / Shiki）、终端（xterm）、可编辑区域、`.prose` 正文、URL/路径、纯数字及品牌名，避免误伤代码、终端输出和对话内容。
-- **可逆且幂等**：安装脚本会自动将原始 `_shell.html` 备份为 `_shell.html.bak`，卸载脚本可一键还原。
+- **可逆且幂等**：安装脚本会自动将原始 `_shell.html` 备份为 `_shell.html.bak`、原始 `app.asar` 备份为 `app.asar.bak`，卸载脚本可一键还原；重复运行安装不会重复注入。
 - **匹配灵活**：支持剥离并本地化末尾标点（`...` / `…` / `:` / `?` / `!` / `.`）、多词/首字母大写大小写不敏感匹配，以及 `placeholder` / `title` / `aria-label` / `data-placeholder` / `aria-placeholder` 属性翻译。
 
 ## 适配版本
@@ -58,14 +59,16 @@ localStorage.removeItem('capy-zh-disabled'); location.reload();
 ```js
 window.__CAPY_ZH_STATS__
 ```
-正常会返回类似 `{ version: "2.0", translated: 120 }` 的对象。
+正常会返回类似 `{ version: "2.1", translated: 120 }` 的对象。
 
 ## 文件说明
 
 | 文件 | 说明 |
 | --- | --- |
-| `zh-cn-i18n.js` | DOM 层简体中文本地化脚本与词库（1,821 条词条 + 动态规则） |
-| `install.ps1` | Windows 一键安装脚本（自动备份 `_shell.html.bak` 并幂等注入） |
+| `zh-cn-i18n.js` | DOM 层简体中文本地化脚本与词库（1,861 条词条 + 动态规则） |
+| `main-i18n.json` | Electron 主进程菜单/对话框文案映射表（38 条） |
+| `patch-asar.py` | `app.asar` 可逆汉化补丁（更新文件偏移与 ASAR integrity 哈希，支持 `--revert`） |
+| `install.ps1` | Windows 一键安装脚本（自动备份 `_shell.html.bak`、`app.asar.bak` 并幂等注入） |
 | `uninstall.ps1` | Windows 一键还原脚本 |
 | `LICENSE` | MIT 许可证 |
 
@@ -81,8 +84,10 @@ window.__CAPY_ZH_STATS__
   官方自动更新会覆盖 `_shell.html`，重新运行 `install.ps1` 即可。
 - **会不会影响代码、终端或 AI 对话内容？**  
   不会修改任何网络请求、代码文件、终端输出或 Markdown 正文；如遇到个别误翻，欢迎提 Issue 并附上截图或英文原文。
-- **为什么托盘菜单或系统原生菜单还是英文？**  
-  原生菜单位于 Electron 主进程（`app.asar`）中，本脚本仅作用于渲染层 UI，不做二进制篡改。
+- **原生菜单仍是英文怎么办？**  
+  v2.1 起 `install.ps1` 会自动汉化 `app.asar` 主进程菜单并安装兼容的 `zh-CN.pak`。若仍为英文，请先彻底退出 Capy（含托盘图标）后重新运行 `install.ps1`；也可通过 `-ZhCnPak` 手动指定同版本 Chromium 的 `zh-CN.pak`。主进程补丁需要本机有 Python 3，缺失时会跳过并给出提示。
+- **修改 `app.asar` 安全吗？**  
+  补丁只替换白名单中的 `label:` / `title:` 字符串，并同步更新 ASAR 文件偏移、长度和 SHA-256 integrity 校验值；原始归档完整备份为 `resources/app.asar.bak`，`uninstall.ps1` 可一键还原。
 
 ## License
 

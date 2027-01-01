@@ -1,5 +1,5 @@
 /*!
- * Capy Desktop (v0.14.2) 非官方简体中文本地化脚本 v2.0
+ * Capy Desktop (v0.14.2) 非官方简体中文本地化脚本 v2.1
  * 仅在 DOM 渲染层替换界面文案，不修改任何业务 JS / API 请求 / 代码块 / 聊天正文。
  * 临时禁用：控制台执行 localStorage.setItem('capy-zh-disabled', '1'); location.reload();
  * 恢复英文：控制台执行 localStorage.removeItem('capy-zh-disabled'); location.reload();
@@ -16,7 +16,7 @@
 
   if (window.__CAPY_ZH_LOADED__) return;
   window.__CAPY_ZH_LOADED__ = true;
-  window.__CAPY_ZH_STATS__ = { version: "2.0", translated: 0 };
+  window.__CAPY_ZH_STATS__ = { version: "2.1", translated: 0 };
 
   const DICT = {
     "Home": "首页",
@@ -1839,7 +1839,47 @@
     "Ask anything...": "随便问点什么…",
     "Type a message...": "输入消息…",
     "Search...": "搜索…",
-    "Loading...": "加载中…"
+    "Loading...": "加载中…",
+    "Open sidebar": "打开侧边栏",
+    "Search file contents": "搜索文件内容",
+    "Keep new work off Capy's cloud": "不将新任务上传至 Capy 云端",
+    "Winding down": "正在收尾",
+    "Other machines": "其他设备",
+    "Merge order": "合并顺序",
+    "Untyped wake rows": "未分类唤醒记录",
+    "Light colors": "浅色",
+    "Dark colors": "深色",
+    "Log file": "日志文件",
+    "In progress": "进行中",
+    "Checks passed": "检查通过",
+    "Board": "看板",
+    "Building": "构建中",
+    "API token": "API 令牌",
+    "Merge pull request": "合并拉取请求",
+    "Snapshots": "快照",
+    "Get started": "开始使用",
+    "Nothing here": "此处暂无内容",
+    "Next step": "下一步",
+    "Parent folder": "上级文件夹",
+    "Pause and resume": "暂停与继续",
+    "Sessions expire after an hour": "会话将在一小时后过期",
+    "Your session expired. Sign in again.": "会话已过期，请重新登录。",
+    "Billed annually": "按年计费",
+    "Per month": "每月",
+    "Per year": "每年",
+    "Seats": "席位",
+    "Sessions": "会话",
+    "Release": "发布",
+    "Cleanup": "清理",
+    "Performance": "性能",
+    "Reliability": "可靠性",
+    "Menu": "菜单",
+    "Findings": "发现",
+    "Deployments": "部署",
+    "Coverage": "覆盖率",
+    "Run checks": "运行检查",
+    "Paste PR numbers": "粘贴 PR 编号",
+    "Capy runs your coding agents in the cloud.": "Capy 在云端运行你的编码智能体。"
   };
 
   // 小写索引用于大小写不敏感匹配（仅用于完整词条命中）

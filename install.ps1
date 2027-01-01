@@ -1,5 +1,6 @@
 ﻿param(
-    [string]$CapyPath = "$env:LOCALAPPDATA\Programs\Capy"
+    [string]$CapyPath = "$env:LOCALAPPDATA\Programs\Capy",
+    [string]$ZhCnPak = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -50,6 +51,56 @@ if ($html -match 'zh-cn-i18n\.js') {
     $newHtml = $html.Replace('</body>', "$tag</body>")
     [System.IO.File]::WriteAllText($shell, $newHtml, $utf8NoBom)
     Write-Host "已将汉化脚本注入到: $shell" -ForegroundColor Green
+}
+
+# 可选：安装 Chromium 简体中文语言包，使 Electron 原生菜单（role 菜单）显示中文
+$localesDir = Join-Path $CapyPath "locales"
+$zhPak = Join-Path $localesDir "zh-CN.pak"
+$zhMarker = "$zhPak.capy-zh"
+if (Test-Path $localesDir) {
+    if (-not (Test-Path $zhPak)) {
+        $candidates = @()
+        if ($ZhCnPak) { $candidates += $ZhCnPak }
+        $candidates += @(
+            "$env:LOCALAPPDATA\Programs\antigravity\locales\zh-CN.pak",
+            "$env:LOCALAPPDATA\Programs\DeepSeek Harness\locales\zh-CN.pak",
+            "$env:LOCALAPPDATA\Programs\Qoder\locales\zh-CN.pak",
+            "$env:LOCALAPPDATA\Programs\OCS Desktop\locales\zh-CN.pak"
+        )
+        $enPak = Join-Path $localesDir "en-US.pak"
+        foreach ($c in $candidates) {
+            if (Test-Path $c) {
+                $zhSize = (Get-Item $c).Length
+                $enSize = if (Test-Path $enPak) { (Get-Item $enPak).Length } else { $zhSize }
+                $hdr = [System.IO.File]::ReadAllBytes($c)[0..3]
+                if ($hdr[0] -eq 5 -and [Math]::Abs($zhSize - $enSize) -le $enSize * 0.05) {
+                    Copy-Item $c $zhPak -Force
+                    Set-Content -Path $zhMarker -Value "installed-by-capy-desktop-zh-cn" -Encoding utf8
+                    Write-Host "已安装原生菜单中文语言包: $zhPak" -ForegroundColor Green
+                    break
+                }
+            }
+        }
+    } else {
+        Write-Host "已存在中文语言包: $zhPak" -ForegroundColor Yellow
+    }
+}
+
+# 主进程原生菜单汉化（可逆修改 app.asar，自动备份 app.asar.bak）
+$asarScript = Join-Path $PSScriptRoot "patch-asar.py"
+if (Test-Path $asarScript) {
+    $py = Get-Command python -ErrorAction SilentlyContinue
+    if (-not $py) { $py = Get-Command py -ErrorAction SilentlyContinue }
+    if ($py) {
+        $pyArgs = @($asarScript, "--capy-path", $CapyPath)
+        if ($py.Name -eq "py.exe") { $pyArgs = @("-3") + $pyArgs }
+        & $py.Name @pyArgs
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "主进程菜单汉化未成功，请确认 Capy Desktop 已彻底退出后重新运行 install.ps1。"
+        }
+    } else {
+        Write-Warning "未检测到 Python，已跳过主进程菜单汉化；其余汉化已安装。"
+    }
 }
 
 Write-Host "`n安装完成！请彻底退出 Capy Desktop（包括右下角托盘图标）并重新打开。" -ForegroundColor Cyan
