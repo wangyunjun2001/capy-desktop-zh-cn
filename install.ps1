@@ -1,0 +1,55 @@
+﻿param(
+    [string]$CapyPath = "$env:LOCALAPPDATA\Programs\Capy"
+)
+
+$ErrorActionPreference = "Stop"
+
+$renderer = Join-Path $CapyPath "resources\renderer"
+$shell = Join-Path $renderer "_shell.html"
+$bak = Join-Path $renderer "_shell.html.bak"
+$srcJs = Join-Path $PSScriptRoot "zh-cn-i18n.js"
+$destJs = Join-Path $renderer "zh-cn-i18n.js"
+$tag = '<script src="/zh-cn-i18n.js" defer=""></script>'
+
+if (-not (Test-Path $srcJs)) {
+    throw "未找到 zh-cn-i18n.js，请确保在项目目录内运行此脚本。"
+}
+
+if (-not (Test-Path $shell)) {
+    throw "未找到 Capy Desktop 渲染入口：$shell`n请通过 -CapyPath 指定你的 Capy 安装目录。"
+}
+
+# 检查是否有残留进程
+$running = Get-Process -Name "Capy" -ErrorAction SilentlyContinue
+if ($running) {
+    Write-Warning "检测到 Capy Desktop 正在运行。安装完成后请彻底退出（含系统托盘图标）并重新打开。"
+}
+
+# 仅在不存在备份时创建原始备份，防止多次运行覆盖干净的原文件
+if (-not (Test-Path $bak)) {
+    Copy-Item $shell $bak -Force
+    Write-Host "已备份原始文件: $bak" -ForegroundColor Green
+} else {
+    Write-Host "已存在原始备份，跳过备份: $bak" -ForegroundColor Yellow
+}
+
+# 复制汉化脚本
+Copy-Item $srcJs $destJs -Force
+Write-Host "已安装汉化脚本: $destJs" -ForegroundColor Green
+
+# 注入 script 标签（幂等操作）
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+$html = [System.IO.File]::ReadAllText($shell, $utf8NoBom)
+
+if ($html -match 'zh-cn-i18n\.js') {
+    Write-Host "_shell.html 已包含汉化脚本引用，无需重复注入。" -ForegroundColor Yellow
+} else {
+    if ($html -notmatch '</body>') {
+        throw "_shell.html 中未找到 </body> 标签，已中止注入以保证安全。"
+    }
+    $newHtml = $html.Replace('</body>', "$tag</body>")
+    [System.IO.File]::WriteAllText($shell, $newHtml, $utf8NoBom)
+    Write-Host "已将汉化脚本注入到: $shell" -ForegroundColor Green
+}
+
+Write-Host "`n安装完成！请彻底退出 Capy Desktop（包括右下角托盘图标）并重新打开。" -ForegroundColor Cyan

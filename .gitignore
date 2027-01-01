@@ -1,0 +1,6 @@
+*.bak
+_shell.html
+_shell.html.bak
+app.asar
+.DS_Store
+Thumbs.db
